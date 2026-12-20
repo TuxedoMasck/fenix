@@ -28,12 +28,15 @@ class InfPersonalLogic extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    final userId = _supabase.auth.currentUser!.id;
-    final userEmail = _supabase.auth.currentUser!.email!;
+    final user = _supabase.auth.currentUser;
+    if (user == null) {
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
 
-    try {
-      final data = await _supabase.from('Perfiles').select().eq('id', userId).single();
-
+    final userId = user.id;
+    final userEmail = user.email ?? '';
       // Asigna los valores a los controladores y variables
       usernameController.text = data['username'] ?? '';
       departmentController.text = data['department'] ?? '';
@@ -51,25 +54,9 @@ class InfPersonalLogic extends ChangeNotifier {
   }
 
   Future<String?> saveChanges() async {
-    _isLoading = true;
-    notifyListeners();
-
-    try {
-      final userId = _supabase.auth.currentUser!.id;
-      await _supabase.from('Perfiles').update({
-        'username': usernameController.text,
-        'department': departmentController.text,
-        'licenciatura': licenciaturaController.text,
-        'updated_at': DateTime.now().toIso8601String(),
-      }).eq('id', userId);
-      
-      return null; // Éxito
-    } catch (e) {
-      return 'Ocurrió un error al guardar: ${e.toString()}';
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
+   final user = _supabase.auth.currentUser;
+      if (user == null) return 'Sesión expirada. Inicia sesión nuevamente.';
+      final userId = user.id;
   }
 
   @override
