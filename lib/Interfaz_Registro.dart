@@ -42,7 +42,10 @@ class _InterfazRegistroViewState extends State<_InterfazRegistroView> {
 
     if (logic.pickedPdf == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Por favor, sube tu credencial en PDF.'), backgroundColor: Colors.red),
+        const SnackBar(
+          content: Text('Por favor, sube tu credencial en PDF.'),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
@@ -56,12 +59,18 @@ class _InterfazRegistroViewState extends State<_InterfazRegistroView> {
     );
 
     final result = await logic.sendRequest(request);
+    final isSuccess = result.startsWith('Solicitud enviada con éxito');
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result), backgroundColor: Colors.green),
+        SnackBar(
+          content: Text(result),
+          backgroundColor: isSuccess ? Colors.green : Colors.red,
+        ),
       );
-      Navigator.of(context).pop();
+      if (isSuccess) {
+        Navigator.of(context).pop();
+      }
     }
   }
 
