@@ -94,7 +94,8 @@ class CursosLogic extends ChangeNotifier {
     if (_userRole != 'professor') return 'Acción no permitida. Solo los profesores pueden crear cursos.';
 
     try {
-      final user = _supabase.auth.currentUser!;
+      final user = _supabase.auth.currentUser;
+      if (user == null) return 'Usuario no autenticado.';
       final code = _generateRandomCode();
       
       await _supabase.from('courses').insert({
@@ -113,7 +114,8 @@ class CursosLogic extends ChangeNotifier {
     if (code.isEmpty) return 'El código no puede estar vacío.';
 
     try {
-      final user = _supabase.auth.currentUser!;
+      final user = _supabase.auth.currentUser;
+      if (user == null) return 'Usuario no autenticado.';
       
       final courseData = await _supabase.from('courses').select('id').eq('code', code).single();
       final courseId = courseData['id'] as int;
