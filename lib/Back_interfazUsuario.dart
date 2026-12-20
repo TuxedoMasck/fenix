@@ -71,7 +71,11 @@ class PerfilUsuarioLogic extends ChangeNotifier {
 
     try {
       final file = File(imageFile.path);
-      final userId = _supabase.auth.currentUser!.id;
+      final currentUser = _supabase.auth.currentUser;
+      if (currentUser == null) {
+        throw Exception('Sesión expirada. Inicia sesión nuevamente.');
+      }
+      final userId = currentUser.id;
       final filePath = '$userId/profile.png';
 
       await _supabase.storage.from('profile-pictures').uploadBinary(
